@@ -138,3 +138,7 @@ Postman · Newman · newman-reporter-htmlextra · Jenkins
 ## About this project
 
 Built with AI assistance (Claude) for scripting and writing. The test design, test cases, result judgments and defect severities are my own.
+
+## Related
+
+- [playwright-portfolio](https://github.com/Hena1234/playwright-portfolio): UI test automation with Playwright and TypeScript

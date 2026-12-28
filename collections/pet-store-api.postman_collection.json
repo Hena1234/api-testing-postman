@@ -1,0 +1,775 @@
+{
+  "info": {
+    "_postman_id": "15e63c7e-2c39-4e14-b08a-f916f4a88864",
+    "name": "Pet Store API",
+    "description": "# Pet Store Order API v1\n\nBase URL: {{baseUrl}} ([https://petstore.swagger.io/v2](https://petstore.swagger.io/v2))\n\n## Functional Requirements\n\n- FR-1 Login: GET /user/login?username=&password= → 200, session message. Wrong credentials return 400\n    \n- FR-2 Create order: POST /store/order → 200, returns the created order\n    \n- FR-3 Get order: GET /store/order/{orderId} → 200. A non-existent order returns 404 \"Order not found\"\n    \n- FR-4 Update order: POSTing with the same id overwrites the order (no PUT)\n    \n- FR-5 Cancel order: DELETE /store/order/{orderId} → 200. A non-existent order returns 404\n    \n- FR-6 Get inventory: GET /store/inventory, api_key header required → 200. Without it, 401\n    \n\n## Business Rules\n\n- BR-1 Only orderId integers 1\\~10 can be retrieved; anything else returns 400\n    \n- BR-2 quantity is an integer from 1\\~10\n    \n- BR-3 petId is a positive integer and required\n    \n- BR-4 status is one of placed, approved, delivered\n    \n- BR-5 shipDate is ISO 8601\n    \n- BR-6 complete is true/false\n    \n- Common: JSON responses, within 2 seconds\n    \n\n## Result Categories\n\nDefect / Spec-server difference / Test issue",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Login",
+      "item": [
+        {
+          "name": "TC-01 Valid login [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response contains session message\", () => {",
+                  "  pm.expect(pm.response.json().message).to.include(\"logged in user session\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "75bc2a76-6584-4445-b242-222afed37c54",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/login?username=hena01&password=test1234",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ],
+              "query": [
+                {
+                  "key": "username",
+                  "value": "hena01"
+                },
+                {
+                  "key": "password",
+                  "value": "test1234"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-02 Wrong password [400]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "cf83dc11-2f20-4669-9cbe-bf4ed210780b",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/login?username=Nobody&password=nobody999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ],
+              "query": [
+                {
+                  "key": "username",
+                  "value": "Nobody"
+                },
+                {
+                  "key": "password",
+                  "value": "nobody999999"
+                }
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Title:** Login succeeds with a wrong password and with an account that does not exist\n\n**Severity:** Critical\n\n**Related rule:** FR-1 (wrong credentials return 400)\n\n**Steps to reproduce:**\n\n1. GET {{baseUrl}}/user/login?username=hena01&password=wrong\n2. GET {{baseUrl}}/user/login?username=nobody_9999&password=wrong\n\n**Expected result:** 400, login fails\n\n**Actual result:** Both return 200 and issue a session (\"logged in user session:...\")\n\n**Impact:** Anyone can log in without knowing the password, or even without signing up"
+          },
+          "response": []
+        }
+      ],
+      "id": "ba4ea8fb-7eba-4729-88d9-99deba2f7a4f"
+    },
+    {
+      "name": "02. Create Order",
+      "item": [
+        {
+          "name": "TC-03 Create valid order [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"orderId\", pm.response.json().id);",
+                  "}",
+                  "",
+                  "",
+                  "pm.test(\"Returns the values that were sent\", () => {",
+                  "  const res = pm.response.json();",
+                  "  const req = JSON.parse(pm.request.body.raw);",
+                  "  pm.expect(res.id).to.eql(req.id);",
+                  "  pm.expect(res.petId).to.eql(req.petId);",
+                  "  pm.expect(res.quantity).to.eql(req.quantity);",
+                  "  pm.expect(res.status).to.eql(req.status);",
+                  "  pm.expect(res.complete).to.eql(req.complete);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "bf33969a-2463-4191-b565-35b64ab88d9f",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 2,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"placed\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-04 Missing petId [400]",
+          "id": "d404a45b-d1e5-4f8b-9a14-2468ccd728f2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"quantity\": 2,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"placed\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            },
+            "description": "**[TC-04] Defect**\n\n**Title:** Order is created with petId 0 when petId is missing\n\n**Severity:** Major\n\n**Related rule:** BR-3 (petId is a required positive integer)\n\n**Steps to reproduce:**\n\n1. Send POST {{baseUrl}}/store/order with a body that has no petId field\n   {\"id\": 7, \"quantity\": 2, \"shipDate\": \"2027-01-05T10:00:00.000Z\", \"status\": \"placed\", \"complete\": false}\n2. Check the response\n\n**Expected result:** 400 error, and no order is created\n\n**Actual result:** 200 OK, the order is created and petId is set to 0\n\n**Impact:** Orders can be saved without knowing which pet was bought\n\n**Environment:** Postman, https://petstore.swagger.io/v2"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-05 Quantity 0 [400]",
+          "id": "c6fb8ee1-38f8-42a4-9265-d4c8c8c8bdc8",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 0,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"placed\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            },
+            "description": "**[TC-05] Defect**\n\n**Title:** Order is created when quantity is 0\n\n**Severity:** Major\n\n**Related rule:** BR-2 (quantity must be an integer from 1 to 10)\n\n**Steps to reproduce:**\n\n1. Send POST {{baseUrl}}/store/order with quantity set to 0\n   {\"id\": 7, \"petId\": 101, \"quantity\": 0, \"shipDate\": \"2027-01-05T10:00:00.000Z\", \"status\": \"placed\", \"complete\": false}\n2. Check the response\n\n**Expected result:** 400 error, and no order is created\n\n**Actual result:** 200 OK, the order is created with quantity 0\n\n**Impact:** Empty orders with nothing purchased can be saved\n\n**Environment:** Postman, https://petstore.swagger.io/v2"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-06 Quantity 1 [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"orderId\", pm.response.json().id);",
+                  "}",
+                  "",
+                  "",
+                  "pm.test(\"Returns the values that were sent\", () => {",
+                  "  const res = pm.response.json();",
+                  "  const req = JSON.parse(pm.request.body.raw);",
+                  "  pm.expect(res.id).to.eql(req.id);",
+                  "  pm.expect(res.petId).to.eql(req.petId);",
+                  "  pm.expect(res.quantity).to.eql(req.quantity);",
+                  "  pm.expect(res.status).to.eql(req.status);",
+                  "  pm.expect(res.complete).to.eql(req.complete);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "b67edff6-ec70-4a16-998c-f0e739069ac6",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 1,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"placed\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-07 Quantity 10 [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"orderId\", pm.response.json().id);",
+                  "}",
+                  "",
+                  "",
+                  "pm.test(\"Returns the values that were sent\", () => {",
+                  "  const res = pm.response.json();",
+                  "  const req = JSON.parse(pm.request.body.raw);",
+                  "  pm.expect(res.id).to.eql(req.id);",
+                  "  pm.expect(res.petId).to.eql(req.petId);",
+                  "  pm.expect(res.quantity).to.eql(req.quantity);",
+                  "  pm.expect(res.status).to.eql(req.status);",
+                  "  pm.expect(res.complete).to.eql(req.complete);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "dbe4dd05-6108-4842-bd7a-410f9b32efa3",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 10,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"placed\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-08 Quantity 11 [400]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "217b7d15-24d4-4b3a-a75b-954e52219001",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 11,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"placed\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            },
+            "description": "**[TC-08] Defect**\n\n**Title:** Order is created when quantity is 11\n\n**Severity:** Minor\n\n**Related rule:** BR-2 (quantity must be an integer from 1 to 10)\n\n**Steps to reproduce:**\n\n1. Send POST {{baseUrl}}/store/order with quantity set to 11\n   {\"id\": 7, \"petId\": 101, \"quantity\": 11, \"shipDate\": \"2027-01-05T10:00:00.000Z\", \"status\": \"placed\", \"complete\": false}\n2. Check the response\n\n**Expected result:** 400 error, and no order is created\n\n**Actual result:** 200 OK, the order is created with quantity 11\n\n**Impact:** Orders above the maximum quantity can be saved, so the order limit is not enforced\n\n**Environment:** Postman, https://petstore.swagger.io/v2\n\n**Note:** Same root cause as TC-05. The server does not check the quantity range."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-09 Invalid status [400]",
+          "id": "748037c7-1c27-4a50-986e-e021552f7b8e",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 2,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"shipped\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            },
+            "description": "**[TC-09] Defect**\n\n**Title:** Order is created when status is an invalid value\n\n**Severity:** Minor\n\n**Related rule:** BR-4 (status is one of placed, approved, delivered)\n\n**Steps to reproduce:**\n\n1. Send POST {{baseUrl}}/store/order with status set to \"shipped\"\n   {\"id\": 7, \"petId\": 101, \"quantity\": 2, \"shipDate\": \"2027-01-05T10:00:00.000Z\", \"status\": \"shipped\", \"complete\": false}\n2. Check the response\n\n**Expected result:** 400 error, and no order is created\n\n**Actual result:** 200 OK, the order is created with status \"shipped\"\n\n**Impact:** Orders can be saved with a status the system does not define, so status-based reports and filters can miss them\n\n**Environment:** Postman, https://petstore.swagger.io/v2\n\n**Note:** Same root cause as TC-05 and TC-08. The server does not validate input values."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-10 Invalid shipDate format [400]",
+          "id": "c8f8fdfd-fd6a-4fa0-9fc3-39c6d668486c",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 2,\n  \"shipDate\": \"2027/01/05\",\n  \"status\": \"placed\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            },
+            "description": "**[TC-10] Defect**\n\n**Title:** Server returns 500 instead of 400 when shipDate format is invalid\n\n**Severity:** Major\n\n**Related rule:** BR-5 (shipDate is ISO 8601)\n\n**Steps to reproduce:**\n\n1. Send POST {{baseUrl}}/store/order with shipDate set to \"2027/01/05\"\n   {\"id\": 7, \"petId\": 101, \"quantity\": 2, \"shipDate\": \"2027/01/05\", \"status\": \"placed\", \"complete\": false}\n2. Check the response\n\n**Expected result:** 400 error with a message about the date format, and no order is created\n\n**Actual result:** 500 Internal Server Error\n\n**Impact:** A simple input mistake causes a server error, and the user is not told what to fix\n\n**Environment:** Postman, https://petstore.swagger.io/v2"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-11 complete as text [400]",
+          "id": "bc57bf1b-ef3f-4e61-9788-493991c32602",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 2,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"placed\",\n  \"complete\": \"yes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            },
+            "description": "**[TC-11] Defect**\n\n**Title:** Server returns 500 instead of 400 when complete is a text value\n\n**Severity:** Major\n\n**Related rule:** BR-6 (complete is true/false)\n\n**Steps to reproduce:**\n\n1. Send POST {{baseUrl}}/store/order with complete set to \"yes\"\n   {\"id\": 7, \"petId\": 101, \"quantity\": 2, \"shipDate\": \"2027-01-05T10:00:00.000Z\", \"status\": \"placed\", \"complete\": \"yes\"}\n2. Check the response\n\n**Expected result:** 400 error with a message about the complete field, and no order is created\n\n**Actual result:** 500 Internal Server Error\n\n**Impact:** A wrong data type causes a server error, and the user is not told what to fix\n\n**Environment:** Postman, https://petstore.swagger.io/v2\n\n**Note:** Same pattern as TC-10. Invalid input is not validated and ends in a server error."
+          },
+          "response": []
+        }
+      ],
+      "id": "df5217f5-3099-4e90-8ad6-85dc26adbd50"
+    },
+    {
+      "name": "03. Get Order",
+      "item": [
+        {
+          "name": "TC-12 Get created order [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returned order matches the created one\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.id).to.eql(Number(pm.collectionVariables.get(\"orderId\")));",
+                  "  pm.expect(res.petId).to.eql(101);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "d5d82361-d071-43dd-b67e-31ffd5f76139",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/store/order/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-13 orderId 0 [400]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "b7b1773e-371a-47c0-a99c-6026ef3bf712",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/store/order/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order",
+                "0"
+              ]
+            },
+            "description": "**[TC-13] Spec-server difference**\n\n**Title:** orderId 0 returns 404 instead of 400\n\n**Severity:** Minor\n\n**Related rule:** BR-1 (only orderId 1~10 can be retrieved; anything else returns 400)\n\n**Steps to reproduce:**\n\n1. Send GET {{baseUrl}}/store/order/0\n2. Check the response\n\n**Expected result:** 400, invalid orderId\n\n**Actual result:** 404, order not found\n\n**Impact:** The request is blocked, but the server treats an invalid id as a missing order, so the user can't tell a wrong id from a deleted order\n\n**Environment:** Postman, https://petstore.swagger.io/v2\n\n**Note:** Confirm the expected code with the spec owner."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-14 orderId 11 [400]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "6627ec2f-74de-4645-8590-473b18079689",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/store/order/11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order",
+                "11"
+              ]
+            },
+            "description": "**[TC-14] Defect**\n\n**Title:** orderId 11 returns an order instead of 400\n\n**Severity:** Major\n\n**Related rule:** BR-1 (only orderId 1~10 can be retrieved; anything else returns 400)\n\n**Steps to reproduce:**\n\n1. Send GET {{baseUrl}}/store/order/11\n2. Check the response\n\n**Expected result:** 400, invalid orderId, whether or not an order with this id exists\n\n**Actual result:** 200 OK, an existing order with id 11 is returned\n\n**Impact:** The orderId range is not enforced. On this shared server, orders not created by this test can be viewed\n\n**Environment:** Postman, https://petstore.swagger.io/v2\n\n**Note:** The order with id 11 was not created by this test run, so another user of the shared server likely created it."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-15 orderId -1 [400]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "6160430f-4d52-4b4b-ae21-0750a9edfa9e",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/store/order/-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order",
+                "-1"
+              ]
+            },
+            "description": "**[TC-15] Spec-server difference**\n\n**Title:** orderId -1 returns 404 instead of 400\n\n**Severity:** Minor\n\n**Related rule:** BR-1 (only orderId 1~10 can be retrieved; anything else returns 400)\n\n**Steps to reproduce:**\n\n1. Send GET {{baseUrl}}/store/order/-1\n2. Check the response\n\n**Expected result:** 400, invalid orderId\n\n**Actual result:** 404, order not found\n\n**Impact:** The request is blocked, but a negative id is treated as a missing order instead of an invalid one\n\n**Environment:** Postman, https://petstore.swagger.io/v2\n\n**Note:** Same as TC-13. Confirm the expected code with the spec owner."
+          },
+          "response": []
+        }
+      ],
+      "id": "fa270b9d-1d68-4faf-92f2-326dc543d81c"
+    },
+    {
+      "name": "04. Update Order",
+      "item": [
+        {
+          "name": "TC-16 Update order with same id [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"orderId\", pm.response.json().id);",
+                  "}",
+                  "",
+                  "",
+                  "pm.test(\"Returns the values that were sent\", () => {",
+                  "  const res = pm.response.json();",
+                  "  const req = JSON.parse(pm.request.body.raw);",
+                  "  pm.expect(res.id).to.eql(req.id);",
+                  "  pm.expect(res.petId).to.eql(req.petId);",
+                  "  pm.expect(res.quantity).to.eql(req.quantity);",
+                  "  pm.expect(res.status).to.eql(req.status);",
+                  "  pm.expect(res.complete).to.eql(req.complete);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "5af535ad-61c6-4d84-9f29-9d23aeaa4fb1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 7,\n  \"petId\": 101,\n  \"quantity\": 5,\n  \"shipDate\": \"2027-01-05T10:00:00.000Z\",\n  \"status\": \"approved\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/store/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "d62ce449-0cb8-4343-8132-e67b4ca9e3d2"
+    },
+    {
+      "name": "05. Cancel Order",
+      "item": [
+        {
+          "name": "TC-17 Cancel order [200]",
+          "id": "5a7d94d4-8e2b-4314-86d4-f1d3b806b8c7",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/store/order/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-18 Get cancelled order [404]",
+          "id": "9805533e-19fe-493f-b060-e3ab6ddad06c",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/store/order/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-19 Cancel non-existent order [404]",
+          "id": "6af555b6-81d0-4c87-8e2f-3822daad0f70",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/store/order/99999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "order",
+                "99999999"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "b543a018-194e-4727-9bf0-20d71e337ac7"
+    },
+    {
+      "name": "06. Get Inventory",
+      "item": [
+        {
+          "name": "TC-20 Inventory with api_key [200]",
+          "id": "124158e5-de00-42c7-b5ca-fc1feb2be497",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "api_key",
+                "value": "special-key"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/store/inventory",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "inventory"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-21 Inventory without api_key [401]",
+          "id": "9b7f8568-a92e-4fff-b486-54128d73aee5",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/store/inventory",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "store",
+                "inventory"
+              ]
+            },
+            "description": "**[TC-21] Defect**\n\n**Title:** Inventory is returned without an api_key header\n\n**Severity:** Critical\n\n**Related rule:** FR-6 (api_key header required; without it, 401)\n\n**Steps to reproduce:**\n\n1. Send GET {{baseUrl}}/store/inventory with no api_key header\n2. Check the response\n\n**Expected result:** 401 Unauthorized, no inventory data\n\n**Actual result:** 200 OK, the full inventory is returned, same as TC-20 with a valid key\n\n**Impact:** Anyone can read inventory data without authentication\n\n**Environment:** Postman, https://petstore.swagger.io/v2\n\n**Note:** The inventory also lists status values outside BR-4 (e.g. \"banana\", \"avalible\", \"SOLD\"), which supports TC-09: the server stores any status value."
+          },
+          "response": []
+        }
+      ],
+      "id": "58f44d7b-dfd6-4ebc-8a20-6f8b88b157b0"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const m = pm.info.requestName.match(/\\[(\\d{3})\\]/);",
+          "if (m) {",
+          "  pm.test(`Status code ${m[1]}`, () => pm.response.to.have.status(Number(m[1])));",
+          "}",
+          "pm.test(\"Response within 2 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+          "pm.test(\"Response is JSON\", () => pm.response.to.be.json);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://petstore.swagger.io/v2"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ]
+}

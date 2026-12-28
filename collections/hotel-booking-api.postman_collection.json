@@ -1,0 +1,1288 @@
+{
+  "info": {
+    "_postman_id": "d84bd796-9023-4743-a102-14befc3d56b4",
+    "name": "Hotel Booking API",
+    "description": "# Hotel Booking Management API v1\n\nAn API to create, read, update and cancel hotel bookings.  \nTest server: Restful Booker ([https://restful-booker.herokuapp.com](https://restful-booker.herokuapp.com))\n\n## Functional Requirements (FR)\n\n| ID | Feature | Description | Success response |\n| --- | --- | --- | --- |\n| FR-1 | Admin login | POST /auth, issues a token with username/password | 200 + token |\n| FR-2 | Create booking | POST /booking, creates a new booking from the booking details | 201 + bookingid |\n| FR-3 | Get booking | GET /booking/{id}, gets the booking details by booking ID | 200 |\n| FR-4 | Update booking | PUT (full) / PATCH (partial) /booking/{id}, token required | 200 |\n| FR-5 | Cancel booking | DELETE /booking/{id}, token required | 204 |\n\nAuthentication: Update and cancel require token=value in the Cookie header.\n\n## Business Rules (BR)\n\n| ID | Field | Rule | If violated |\n| --- | --- | --- | --- |\n| BR-1 | firstname, lastname | Required, 1\\~50 characters, spaces only not allowed | 400 |\n| BR-2 | totalprice | Integer, 0 \\~ 1,000,000 | 400 |\n| BR-3 | Length of stay | At least 1 night and at most 30 nights (checkout - checkin) | 400 |\n| BR-4 | checkin | Cannot be earlier than today | 400 |\n| BR-5 | Date format | YYYY-MM-DD | 400 |\n| BR-6 | depositpaid | true or false | 400 |\n\n## Common Response Rules\n\n| Case | Status code |\n| --- | --- |\n| Created successfully | 201 |\n| Read or updated successfully | 200 |\n| Cancelled successfully | 204 |\n| Invalid input | 400 |\n| No token | 401 |\n| Invalid token | 403 |\n| Booking not found | 404 |\n\n- All responses are in JSON format (Content-Type: application/json)\n    \n- All responses within 2 seconds\n    \n\n## Test Scope\n\n- 25 TCs: login, create, name, price, dates, read, update, cancel\n    \n- The \\[code\\] at the end of each request name is the expected status code, and the collection script compares it automatically.\n    \n- Fails are classified into three types: Defect / Spec-server difference / Test issue",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Login",
+      "item": [
+        {
+          "name": "TC-01 Admin login success [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-01 Token issued\", () => { pm.expect(res.token).to.be.a(\"string\").and.not.empty; });",
+                  "if (res.token) pm.collectionVariables.set(\"token\", res.token);"
+                ]
+              }
+            }
+          ],
+          "id": "305693f0-2da3-41fb-978f-8d42fe020bd5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{  \"username\": \"admin\",  \"password\": \"password123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "5f596041-044e-411a-b51f-f6bd3a0957c1"
+    },
+    {
+      "name": "02. Create",
+      "item": [
+        {
+          "name": "TC-03 Create booking success [201]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-03 Booking ID issued\", () => { pm.expect(res.bookingid).to.be.a(\"number\"); });",
+                  "if (res.bookingid) pm.collectionVariables.set(\"bookingid\", res.bookingid);",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "c78a00af-cf1e-4577-82e2-52865ecadaf2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-23 Create without additionalneeds [201]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-23 Booking ID issued\", () => { pm.expect(res.bookingid).to.be.a(\"number\"); });",
+                  "if (res.bookingid) pm.collectionVariables.set(\"bookingid\", res.bookingid);",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "297b1c13-5575-458d-bf1f-ecc59628d70b",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-04 Missing firstname [400]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "7568237e-881d-40ef-8737-7056c1ce5233",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Title:** Missing required field firstname returns 500 Internal Server Error instead of 400\n\n**Severity:** Major\n\n**Related:** TC-04 / FR-2 Create booking, BR-1 Name is required\n\n**Environment:** Restful Booker API, Postman, 2026-12-18\n\n**Steps to reproduce:**\n\n1. POST {{baseUrl}}/booking\n2. Headers: Content-Type, Accept = application/json\n3. Remove the firstname field from the body and send the other values (lastname, totalprice, depositpaid, bookingdates, additionalneeds) as valid values\n\n**Expected result:** 400\n\n**Actual result:** 500 Internal Server Error"
+          },
+          "response": []
+        }
+      ],
+      "id": "9ccd8cbe-904e-4793-ab33-c83f4b3aa9fa"
+    },
+    {
+      "name": "03. Name",
+      "item": [
+        {
+          "name": "TC-05 Name 50 characters [201]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-05 Booking ID issued\", () => { pm.expect(res.bookingid).to.be.a(\"number\"); });",
+                  "if (res.bookingid) pm.collectionVariables.set(\"bookingid\", res.bookingid);",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "8f1d0037-49d5-45e0-930a-2c1cb78e5356",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{name50}}\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-06 Name 51 characters [400]",
+          "id": "ec5013dd-5aa8-4c34-a988-98a85c926922",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{name51}}\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the name is 51 characters\n\n**Steps to reproduce:** POST /booking with firstname set to 51 \"A\" characters\n\n**Expected result:** 400, booking is not saved (BR-1 maximum 50 characters)\n\n**Actual result:** 200, booking is created with the 51-character name"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-07 Name with spaces only [400]",
+          "id": "822aed2a-142d-4fe0-b3ce-5573d0c091cd",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"   \",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the name is left blank\n\n**Steps to reproduce:** Enter only 3 spaces as the name in the request body, then click Send\n\n**Expected result:** 400, booking is not saved\n\n**Actual result:** 200, booking is created with a blank (spaces-only) name"
+          },
+          "response": []
+        }
+      ],
+      "id": "5fd59c77-9966-40d1-ac68-c613c8a018ae"
+    },
+    {
+      "name": "04. Price",
+      "item": [
+        {
+          "name": "TC-22 Price 0 [201]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-22 Booking ID issued\", () => { pm.expect(res.bookingid).to.be.a(\"number\"); });",
+                  "if (res.bookingid) pm.collectionVariables.set(\"bookingid\", res.bookingid);",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "885ec78f-195f-4f76-ac66-e21779191d60",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 0,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-08 Price 1,000,000 [201]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-08 Booking ID issued\", () => { pm.expect(res.bookingid).to.be.a(\"number\"); });",
+                  "if (res.bookingid) pm.collectionVariables.set(\"bookingid\", res.bookingid);",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "debf100a-a397-4540-9f35-180159729564",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 1000000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-09 Price 1,000,001 [400]",
+          "id": "12127c59-c9d3-4e68-883b-7767f0f1097b",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 1000001,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the price is 1,000,001\n\n**Steps to reproduce:** POST /booking with totalprice set to 1000001, then click Send\n\n**Expected result:** 400, booking is not saved (BR-2 maximum 1,000,000)\n\n**Actual result:** 200, booking is created with a price of 1,000,001"
+          },
+          "response": []
+        }
+      ],
+      "id": "039460db-17a8-47d1-a9b1-8d5772dbafa9"
+    },
+    {
+      "name": "05. Dates",
+      "item": [
+        {
+          "name": "TC-11 1 night [201]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-11 Booking ID issued\", () => { pm.expect(res.bookingid).to.be.a(\"number\"); });",
+                  "if (res.bookingid) pm.collectionVariables.set(\"bookingid\", res.bookingid);",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "2ba5c2a2-4aa0-4641-b1ba-396c75e778fc",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-16 30 nights [201]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-16 Booking ID issued\", () => { pm.expect(res.bookingid).to.be.a(\"number\"); });",
+                  "if (res.bookingid) pm.collectionVariables.set(\"bookingid\", res.bookingid);",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "313e5974-1457-4a26-bc0a-e364da33058a",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout30}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-12 31 nights [400]",
+          "id": "f234574e-5048-4122-bf40-57cc92a91ed3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout31}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 for a 31-night stay\n\n**Steps to reproduce:** POST /booking with checkin set to tomorrow and checkout set to tomorrow + 31 days, then click Send\n\n**Expected result:** 400, booking is not saved (BR-3 maximum 30 nights)\n\n**Actual result:** 200, a 31-night booking is created"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-13 Checkout before checkin [400]",
+          "id": "258d90f0-c126-43ce-91e3-1c037357d4d8",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkout1}}\",\n    \"checkout\": \"{{checkin}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 even when checkout is earlier than checkin\n\n**Severity:** Critical\n\n**Steps to reproduce:** POST /booking with checkin set to the day after tomorrow and checkout set to tomorrow, then click Send\n\n**Expected result:** 400, booking is not saved (BR-3 minimum 1 night)\n\n**Actual result:** 200, a booking with a negative number of nights is created"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-14 Checkin is yesterday [400]",
+          "id": "fb60c1c5-5340-43ec-88ce-8c11591b3099",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{yesterday}}\",\n    \"checkout\": \"{{checkin}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Severity:** Major\n\n**Actual result:** Sending checkin as yesterday's date (2026-12-20) returns 200 instead of 400, and the booking is created (bookingid 1273)\n\n**Expected result:** A past checkin is rejected with 400, per BR-4\n\n**Steps to reproduce:** In the TC-03 body, change checkin to {{yesterday}} and send POST /booking\n\n**Note:** The first run was invalid because of a variable typo ({yesterday}}). This is the result of the re-run after fixing it."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-15 Wrong date format [400]",
+          "id": "cd5fb798-03f9-4a2c-9b95-0e3ddcbe0bfc",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027/03/01\",\n    \"checkout\": \"2027/03/02\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the date format is wrong (YYYY/MM/DD)\n\n**Steps to reproduce:** POST /booking with checkin \"2027/03/01\" and checkout \"2027/03/02\", then click Send\n\n**Expected result:** 400, booking is not saved (BR-5 YYYY-MM-DD)\n\n**Actual result:** 200, booking is created (saved date value: \\[response body value\\])"
+          },
+          "response": []
+        }
+      ],
+      "id": "d9becbb2-5769-4f43-84ab-4b370c3e1644"
+    },
+    {
+      "name": "06. Read",
+      "item": [
+        {
+          "name": "TC-24 Get booking by ID [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"TC-24 Response contains booking details\", () => {",
+                  "  pm.expect(body).to.have.property(\"firstname\");",
+                  "  pm.expect(body).to.have.property(\"bookingdates\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "a7396a46-f94e-4e50-8b72-b7d16f5938c1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-17 Get non-existent booking [404]",
+          "id": "61dc9427-10fc-42ae-ab63-12af0b358f05",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/99999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "99999999"
+              ]
+            },
+            "description": "**Type:** Spec-server difference\n\n**Severity:** Minor\n\n**Title:** Getting a non-existent booking correctly returns 404, but the response is text/plain instead of JSON\n\n**Steps to reproduce:** GET /booking/99999999 (a booking ID that does not exist), then click Send\n\n**Expected result:** 404 with an error response in JSON format\n\n**Actual result:** 404, text/plain \"Not Found\"\n\n**Assessment:** Reporting a non-existent booking with 404 works correctly. Only the format differs from the common response rule (all responses in JSON).\n\n**Improvement suggestion:** Returning error responses in JSON as well (e.g. {\"error\": \"booking not found\"}) makes it easier for apps to tell errors apart and handle them."
+          },
+          "response": []
+        }
+      ],
+      "id": "d6e57f92-c02a-463c-839a-ccdeccb4f628"
+    },
+    {
+      "name": "07. Update",
+      "item": [
+        {
+          "name": "TC-18 PUT full update [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"TC-18 Name is updated\", () => {",
+                  "  pm.expect(body.firstname).to.eql(\"Hena-Updated\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "8a7ba751-fb2b-4c10-b2db-45f4ffb5aa55",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena-Updated\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-19 PUT without token [401]",
+          "id": "92ff3ce6-77dc-42ea-a234-5296e11104f6",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hena-Updated\",\n  \"lastname\": \"Park\",\n  \"totalprice\": 150000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout1}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ]
+            },
+            "description": "**Type:** Spec-server difference\n\n**Severity:** Minor\n\n**Actual result:** Sending PUT /booking/{id} without a token (Cookie) returns 403 instead of 401. The response is text/plain (\"Forbidden\"), not JSON.\n\n**Expected result:** Per the common response rules, a missing token returns 401 and an invalid token returns 403\n\n**Verification:** Created a new booking (TC-03), sent TC-19, then read it again with TC-24. The name \"Hena\" and the price 150000 were unchanged, so unauthorized edits are blocked.\n\n**Note:** The first read was invalid because bookingid pointed to someone else's booking (John Smith). Re-verified with a new booking."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-25 PATCH price only [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"TC-25 Price is updated to 200000\", () => {",
+                  "  pm.expect(body.totalprice).to.eql(200000);",
+                  "});",
+                  "pm.test(\"TC-25 Name stays the same\", () => {",
+                  "  pm.expect(body.firstname).to.eql(\"Hena-Updated\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "e600e094-a3e3-4fc0-b728-6e36e74e2763",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"totalprice\": 200000 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "f10e4df8-e208-4885-93e3-d1e4c40cfa14"
+    },
+    {
+      "name": "08. Cancel",
+      "item": [
+        {
+          "name": "TC-21 Cancel with invalid token [403]",
+          "id": "331b5970-e483-4ac9-85d7-8ae552cb97cb",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token=wrongtoken123"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ]
+            },
+            "description": "**Result:** Pass (only the response format differs from the spec, Minor)\n\n**Actual result:** DELETE with an invalid token (token=wrongtoken123) returns 403, and the response is text/plain (\"Forbidden\")\n\n**Verification:** Reading it again with TC-24 shows the booking still exists, so unauthorized cancellation is blocked.\n\n**Note:** The text/plain response has the same cause as TC-17 and TC-19."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-20 Cancel booking [204]",
+          "id": "4b1bf3aa-1c5d-4e4d-b197-492bf13d9180",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ]
+            },
+            "description": "**Type:** Spec-server difference\n\n**Severity:** Minor\n\n**Actual result:** DELETE /booking/{id} with a valid token returns 201 Created instead of 204. The response is text/plain (\"Created\").\n\n**Expected result:** Per the common response rules, a successful cancellation returns 204 (no body)\n\n**Verification:** The TC-20b read returns 404, so the booking was actually cancelled.\n\n**Assessment:** The function works. 201 means \"created\", which is not appropriate for a delete response, so a change to 204 is requested.\n\n**Note:** Sending the same request again (cancelling a booking that no longer exists) returns 405 instead of 404."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-20b Get after cancel [404]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "id": "5235f1db-1ec3-4493-a31f-259c41ea4206",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "e3f88be1-c2ea-478a-89a5-d93ca06a34a8"
+    },
+    {
+      "name": "09. Bulk Create and Read",
+      "item": [
+        {
+          "name": "TC-26 Create bookings from CSV [201]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"TC-26 Booking ID issued\", () => { pm.expect(res.bookingid).to.be.a(\"number\"); });",
+                  "if (res.bookingid) pm.collectionVariables.set(\"bookingid\", res.bookingid);",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "id": "2b018bd5-313c-408a-97ec-d6f9572f1696",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"{{lastname}}\",\n  \"totalprice\": {{totalprice}},\n  \"depositpaid\": {{depositpaid}},\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"{{additionalneeds}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "\\[09. Bulk Create and Read\\] Data-driven test (Newman, 50 CSV rows)\n\n**Purpose:** Create each of the 50 bookings in the CSV one by one (TC-26) and read it right away (TC-27) to check that the saved values match the input\n\n**How it was run:** Postman Runner's CSV feature is paid, so the test was run with the Newman CLI (6.2.3)  \nnewman run \"Hotel Booking API.postman_collection.json\" --folder \"09. Bulk Create and Read\" -d bookings-50.csv --delay-request 200\n\n**Results (2nd run):** 50 iterations, 100 requests, 350 of 400 assertions passed, average response time 217 ms\n\n- TC-26: 50 status code failures (200 instead of 201, the same as the existing \"Spec-server difference\"). Booking IDs were issued for all 50.\n    \n- TC-27: All 50 read values match the CSV.\n    \n\n**1st run issue:** 1 read returned 404 (5.1 s) on the 11th iteration  \n→ Not reproduced on re-run, so classified as a temporary issue on the shared server (test environment)\n\n**Lessons learned:** Built the same test with the CLI instead of a paid feature, and checked whether a one-off failure reproduces by re-running it before classifying it."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-27 Get created booking [200]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const row = pm.iterationData;",
+                  "pm.test(`TC-27 ${row.get(\"firstname\")} booking values match the CSV`, () => {",
+                  "  pm.expect(body.firstname).to.eql(row.get(\"firstname\"));",
+                  "  pm.expect(body.lastname).to.eql(row.get(\"lastname\"));",
+                  "  pm.expect(body.totalprice).to.eql(Number(row.get(\"totalprice\")));",
+                  "  pm.expect(body.depositpaid).to.eql(row.get(\"depositpaid\") === \"true\");",
+                  "  pm.expect(body.bookingdates.checkin).to.eql(row.get(\"checkin\"));",
+                  "  pm.expect(body.bookingdates.checkout).to.eql(row.get(\"checkout\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "1f46b346-e98b-49d6-a75c-369daff1c087",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "59e5553b-e19b-43a3-9828-d9b0e7cdfb48"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Build dates relative to today in YYYY-MM-DD format",
+          "const day = n => {",
+          "  const d = new Date();",
+          "  d.setDate(d.getDate() + n);",
+          "  return d.getFullYear() + \"-\" + String(d.getMonth() + 1).padStart(2, \"0\") + \"-\" + String(d.getDate()).padStart(2, \"0\");",
+          "};",
+          "pm.collectionVariables.set(\"yesterday\", day(-1));",
+          "pm.collectionVariables.set(\"checkin\", day(1));",
+          "pm.collectionVariables.set(\"checkout1\", day(2));    // 1 night",
+          "pm.collectionVariables.set(\"checkout30\", day(31));  // 30 nights",
+          "pm.collectionVariables.set(\"checkout31\", day(32));  // 31 nights",
+          "pm.collectionVariables.set(\"name50\", \"A\".repeat(50));",
+          "pm.collectionVariables.set(\"name51\", \"A\".repeat(51));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const type = pm.response.headers.get(\"Content-Type\") || \"none\";",
+          "pm.test(`[Common] Response is JSON (actual: ${type})`, () => {",
+          "  pm.expect(type).to.include(\"application/json\");",
+          "});",
+          "pm.test(`[Common] Response within 2 seconds (actual: ${pm.response.responseTime}ms)`, () => {",
+          "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});",
+          "const m = pm.info.requestName.match(/\\[(\\d{3})\\]/);",
+          "if (m) { const expected = Number(m[1]);",
+          "  pm.test(`${pm.info.requestName} → expected ${expected} / actual ${pm.response.code}`, () => { pm.response.to.have.status(expected); });",
+          "  if (pm.response.code !== expected) console.log(`❌ ${pm.info.requestName} response body:`, pm.response.text()); }",
+          "",
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://restful-booker.herokuapp.com"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "bookingid",
+      "value": ""
+    },
+    {
+      "key": "yesterday",
+      "value": ""
+    },
+    {
+      "key": "checkin",
+      "value": ""
+    },
+    {
+      "key": "checkout1",
+      "value": ""
+    },
+    {
+      "key": "checkout30",
+      "value": ""
+    },
+    {
+      "key": "checkout31",
+      "value": ""
+    },
+    {
+      "key": "name50",
+      "value": ""
+    },
+    {
+      "key": "name51",
+      "value": ""
+    }
+  ]
+}

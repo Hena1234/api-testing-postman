@@ -1,0 +1,51 @@
+firstname,lastname,totalprice,depositpaid,checkin,checkout,additionalneeds
+Ara,Smith,80000,true,2027-03-14,2027-03-16,None
+Hana,Kim,370000,true,2027-02-13,2027-02-16,Breakfast
+Tae,Lee,200000,true,2027-02-12,2027-02-16,None
+Hana,Lee,190000,true,2027-03-27,2027-03-28,None
+Jisoo,Choi,70000,true,2027-04-16,2027-04-20,Airport pickup
+Ethan,Lee,410000,false,2027-03-26,2027-03-28,None
+Seojin,Lim,410000,true,2027-04-29,2027-05-01,Airport pickup
+Nari,Lee,410000,true,2027-02-13,2027-02-18,None
+Ian,Jang,320000,false,2027-02-27,2027-03-03,Extra bed
+Jun,Jung,200000,true,2027-04-16,2027-04-20,Late checkout
+Noah,Jang,360000,false,2027-02-11,2027-02-16,Extra bed
+Hyun,Lee,370000,false,2027-03-09,2027-03-14,Late checkout
+Leo,Cho,70000,true,2027-03-16,2027-03-18,None
+Sora,Kang,490000,false,2027-04-15,2027-04-22,None
+Mina,Lee,580000,true,2027-04-05,2027-04-10,Airport pickup
+Ian,Lee,80000,false,2027-04-02,2027-04-08,None
+Mina,Jung,500000,false,2027-04-29,2027-05-06,Airport pickup
+Jun,Park,440000,true,2027-02-03,2027-02-07,Extra bed
+Bora,Jung,130000,true,2027-02-08,2027-02-10,Extra bed
+Leo,Lee,150000,false,2027-03-23,2027-03-30,Extra bed
+Yuna,Taylor,320000,false,2027-04-12,2027-04-15,Extra bed
+Ara,Choi,140000,true,2027-03-18,2027-03-24,Late checkout
+Ian,Choi,50000,false,2027-02-20,2027-02-22,None
+Noah,Kim,140000,false,2027-02-24,2027-02-27,None
+Hana,Kang,130000,true,2027-03-20,2027-03-25,Extra bed
+Ethan,Cho,300000,false,2027-04-29,2027-05-06,Extra bed
+Grace,Cho,80000,true,2027-02-14,2027-02-18,Breakfast
+Daniel,Lee,260000,true,2027-02-27,2027-03-03,Breakfast
+Yuna,Jang,110000,false,2027-02-01,2027-02-06,None
+Emma,Lim,290000,true,2027-02-04,2027-02-05,Airport pickup
+Jun,Yoon,120000,true,2027-03-17,2027-03-22,Extra bed
+Leo,Jung,100000,true,2027-04-01,2027-04-05,Breakfast
+Olivia,Yoon,580000,true,2027-03-16,2027-03-22,None
+Chloe,Kang,140000,true,2027-02-03,2027-02-05,None
+Hyun,Brown,590000,false,2027-03-11,2027-03-17,None
+Jun,Wilson,190000,false,2027-03-19,2027-03-21,Late checkout
+Bora,Taylor,170000,true,2027-04-20,2027-04-27,Extra bed
+Chloe,Yoon,270000,true,2027-03-02,2027-03-04,Breakfast
+Olivia,Choi,490000,false,2027-03-08,2027-03-12,Extra bed
+Hyun,Choi,110000,true,2027-03-17,2027-03-20,Extra bed
+Emma,Yoon,440000,true,2027-02-26,2027-03-01,Extra bed
+Grace,Lee,580000,true,2027-04-25,2027-04-28,Extra bed
+Daniel,Cho,550000,false,2027-02-26,2027-03-02,Breakfast
+Ara,Brown,100000,true,2027-03-23,2027-03-27,Late checkout
+Yuna,Lim,340000,true,2027-02-17,2027-02-18,None
+Ian,Lee,270000,true,2027-04-18,2027-04-22,None
+Minji,Kim,560000,true,2027-04-12,2027-04-14,None
+Emma,Taylor,600000,true,2027-02-18,2027-02-22,Breakfast
+Noah,Jang,200000,false,2027-03-05,2027-03-07,Airport pickup
+Yuna,Kim,520000,false,2027-04-11,2027-04-15,Extra bed

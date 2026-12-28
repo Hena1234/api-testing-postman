@@ -301,7 +301,7 @@
                 "booking"
               ]
             },
-            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the name is 51 characters\n\n**Steps to reproduce:** POST /booking with firstname set to 51 \"A\" characters\n\n**Expected result:** 400, booking is not saved (BR-1 maximum 50 characters)\n\n**Actual result:** 200, booking is created with the 51-character name"
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the name is 51 characters\n\n**Severity:** Minor\n\n**Steps to reproduce:** POST /booking with firstname set to 51 \"A\" characters\n\n**Expected result:** 400, booking is not saved (BR-1 maximum 50 characters)\n\n**Actual result:** 200, booking is created with the 51-character name"
           },
           "response": []
         },
@@ -338,7 +338,7 @@
                 "booking"
               ]
             },
-            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the name is left blank\n\n**Steps to reproduce:** Enter only 3 spaces as the name in the request body, then click Send\n\n**Expected result:** 400, booking is not saved\n\n**Actual result:** 200, booking is created with a blank (spaces-only) name"
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the name is left blank\n\n**Severity:** Major\n\n**Steps to reproduce:** Enter only 3 spaces as the name in the request body, then click Send\n\n**Expected result:** 400, booking is not saved\n\n**Actual result:** 200, booking is created with a blank (spaces-only) name"
           },
           "response": []
         }
@@ -483,7 +483,7 @@
                 "booking"
               ]
             },
-            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the price is 1,000,001\n\n**Steps to reproduce:** POST /booking with totalprice set to 1000001, then click Send\n\n**Expected result:** 400, booking is not saved (BR-2 maximum 1,000,000)\n\n**Actual result:** 200, booking is created with a price of 1,000,001"
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the price is 1,000,001\n\n**Severity:** Minor\n\n**Steps to reproduce:** POST /booking with totalprice set to 1000001, then click Send\n\n**Expected result:** 400, booking is not saved (BR-2 maximum 1,000,000)\n\n**Actual result:** 200, booking is created with a price of 1,000,001"
           },
           "response": []
         }
@@ -628,7 +628,7 @@
                 "booking"
               ]
             },
-            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 for a 31-night stay\n\n**Steps to reproduce:** POST /booking with checkin set to tomorrow and checkout set to tomorrow + 31 days, then click Send\n\n**Expected result:** 400, booking is not saved (BR-3 maximum 30 nights)\n\n**Actual result:** 200, a 31-night booking is created"
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 for a 31-night stay\n\n**Severity:** Minor\n\n**Steps to reproduce:** POST /booking with checkin set to tomorrow and checkout set to tomorrow + 31 days, then click Send\n\n**Expected result:** 400, booking is not saved (BR-3 maximum 30 nights)\n\n**Actual result:** 200, a 31-night booking is created"
           },
           "response": []
         },
@@ -739,7 +739,7 @@
                 "booking"
               ]
             },
-            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the date format is wrong (YYYY/MM/DD)\n\n**Steps to reproduce:** POST /booking with checkin \"2027/03/01\" and checkout \"2027/03/02\", then click Send\n\n**Expected result:** 400, booking is not saved (BR-5 YYYY-MM-DD)\n\n**Actual result:** 200, booking is created (saved date value: \\[response body value\\])"
+            "description": "**Type:** Defect\n\n**Title:** Booking is created with 200 instead of 400 when the date format is wrong (YYYY/MM/DD)\n\n**Severity:** Major\n\n**Steps to reproduce:** POST /booking with checkin \"2027/03/01\" and checkout \"2027/03/02\", then click Send\n\n**Expected result:** 400, booking is not saved (BR-5 YYYY-MM-DD)\n\n**Actual result:** 200, booking is created (saved date value: \\[response body value\\])"
           },
           "response": []
         }

@@ -54,13 +54,13 @@ Practice spec "Hotel Booking Management API v1", tested on Restful Booker.
 | TC | Title | Severity |
 | --- | --- | --- |
 | TC-04 | Missing firstname returns 500 instead of 400 | Major |
-| TC-06 | Booking created with a 51-character name | Not set |
-| TC-07 | Booking created with a spaces-only name | Not set |
-| TC-09 | Booking created with price 1,000,001 | Not set |
-| TC-12 | Booking created for a 31-night stay | Not set |
+| TC-06 | Booking created with a 51-character name | Minor |
+| TC-07 | Booking created with a spaces-only name | Major |
+| TC-09 | Booking created with price 1,000,001 | Minor |
+| TC-12 | Booking created for a 31-night stay | Minor |
 | TC-13 | Booking created with checkout before checkin | Critical |
 | TC-14 | Booking created with a past checkin date | Major |
-| TC-15 | Booking created with date format YYYY/MM/DD | Not set |
+| TC-15 | Booking created with date format YYYY/MM/DD | Major |
 
 **Spec-server differences:** successful creates return 200 instead of 201 (TC-03, 05, 08, 11, 16, 22, 23, 26); error responses are text/plain instead of JSON (TC-17); a missing token returns 403 instead of 401 (TC-19); a successful cancel returns 201 instead of 204 (TC-20).
 
